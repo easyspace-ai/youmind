@@ -1,0 +1,130 @@
+Analyzing Skills and Chat Controller...
+backend/app/api/__init__.py:5:from app.api.skills import router as skills_router
+backend/app/api/__init__.py:6:from app.api.chat import router as chat_router
+backend/app/api/__init__.py:11:api_router.include_router(skills_router)
+backend/app/api/__init__.py:12:api_router.include_router(chat_router)
+backend/app/api/chat.py:1:"""Chat API routes"""
+backend/app/api/chat.py:10:from app.models.schemas import ChatRequest, ChatResponse, MessageResponse
+backend/app/api/chat.py:13:router = APIRouter(prefix="/chat", tags=["chat"])
+backend/app/api/chat.py:17:async def chat(
+backend/app/api/chat.py:18:    request: ChatRequest,
+backend/app/api/chat.py:21:    """Send a chat message and get AI response"""
+backend/app/api/chat.py:25:        # Create new project for chat
+backend/app/api/chat.py:44:        skill_id=request.skill_id,
+backend/app/api/chat.py:50:    # Get chat history
+backend/app/api/chat.py:65:    # Build system prompt based on skill
+backend/app/api/chat.py:67:    if request.skill_id:
+backend/app/api/chat.py:68:        # TODO: Get skill details and build prompt
+backend/app/api/chat.py:73:        ai_response = await ai_service.chat(
+backend/app/api/chat.py:87:        skill_id=request.skill_id
+backend/app/api/chat.py:97:async def chat_stream(
+backend/app/api/chat.py:98:    request: ChatRequest,
+backend/app/api/chat.py:101:    """Send a chat message and stream AI response"""
+backend/app/api/chat.py:116:        skill_id=request.skill_id,
+backend/app/api/chat.py:122:    # Get chat history
+backend/app/api/chat.py:137:        async for chunk in ai_service.chat_stream(
+backend/app/api/chat.py:150:            skill_id=request.skill_id
+backend/app/api/skills.py:1:"""Skill API routes"""
+backend/app/api/skills.py:7:from app.models.models import Skill
+backend/app/api/skills.py:8:from app.models.schemas import SkillCreate, SkillUpdate, SkillResponse
+backend/app/api/skills.py:10:router = APIRouter(prefix="/skills", tags=["skills"])
+backend/app/api/skills.py:13:@router.get("", response_model=List[SkillResponse])
+backend/app/api/skills.py:14:async def list_skills(
+backend/app/api/skills.py:24:    """List skills with filters"""
+backend/app/api/skills.py:25:    query = select(Skill)
+backend/app/api/skills.py:28:        query = query.where(Skill.category == category)
+backend/app/api/skills.py:30:        query = query.where(Skill.is_installed == installed)
+backend/app/api/skills.py:32:        query = query.where(Skill.is_personal == personal)
+backend/app/api/skills.py:34:        query = query.where(Skill.is_recommended == recommended)
+backend/app/api/skills.py:37:            Skill.name.ilike(f"%{search}%") | 
+backend/app/api/skills.py:38:            Skill.description.ilike(f"%{search}%")
+backend/app/api/skills.py:41:    query = query.offset(skip).limit(limit).order_by(Skill.users_count.desc())
+backend/app/api/skills.py:46:@router.get("/installed", response_model=List[SkillResponse])
+backend/app/api/skills.py:47:async def list_installed_skills(
+backend/app/api/skills.py:50:    """List installed skills"""
+backend/app/api/skills.py:52:        select(Skill).where(Skill.is_installed == True)
+backend/app/api/skills.py:57:@router.get("/recommended", response_model=List[SkillResponse])
+backend/app/api/skills.py:58:async def list_recommended_skills(
+backend/app/api/skills.py:62:    """List recommended skills"""
+backend/app/api/skills.py:64:        select(Skill)
+backend/app/api/skills.py:65:        .where(Skill.is_recommended == True)
+backend/app/api/skills.py:66:        .order_by(Skill.rating.desc())
+backend/app/api/skills.py:72:@router.get("/{skill_id}", response_model=SkillResponse)
+backend/app/api/skills.py:73:async def get_skill(
+backend/app/api/skills.py:74:    skill_id: str,
+backend/app/api/skills.py:77:    """Get a skill by ID"""
+backend/app/api/skills.py:79:        select(Skill).where(Skill.id == skill_id)
+backend/app/api/skills.py:81:    skill = result.scalar_one_or_none()
+backend/app/api/skills.py:83:    if not skill:
+backend/app/api/skills.py:84:        raise HTTPException(status_code=404, detail="Skill not found")
+backend/app/api/skills.py:86:    return skill
+backend/app/api/skills.py:89:@router.post("", response_model=SkillResponse)
+backend/app/api/skills.py:90:async def create_skill(
+backend/app/api/skills.py:91:    skill_data: SkillCreate,
+backend/app/api/skills.py:94:    """Create a new skill"""
+backend/app/api/skills.py:95:    skill = Skill(**skill_data.model_dump())
+backend/app/api/skills.py:96:    db.add(skill)
+backend/app/api/skills.py:98:    await db.refresh(skill)
+backend/app/api/skills.py:99:    return skill
+backend/app/api/skills.py:102:@router.patch("/{skill_id}", response_model=SkillResponse)
+backend/app/api/skills.py:103:async def update_skill(
+backend/app/api/skills.py:104:    skill_id: str,
+backend/app/api/skills.py:105:    skill_data: SkillUpdate,
+backend/app/api/skills.py:108:    """Update a skill"""
+backend/app/api/skills.py:110:        select(Skill).where(Skill.id == skill_id)
+backend/app/api/skills.py:112:    skill = result.scalar_one_or_none()
+backend/app/api/skills.py:114:    if not skill:
+backend/app/api/skills.py:115:        raise HTTPException(status_code=404, detail="Skill not found")
+backend/app/api/skills.py:117:    for key, value in skill_data.model_dump(exclude_unset=True).items():
+backend/app/api/skills.py:118:        setattr(skill, key, value)
+backend/app/api/skills.py:121:    await db.refresh(skill)
+backend/app/api/skills.py:122:    return skill
+backend/app/api/skills.py:125:@router.post("/{skill_id}/install")
+backend/app/api/skills.py:126:async def install_skill(
+backend/app/api/skills.py:127:    skill_id: str,
+backend/app/api/skills.py:130:    """Install a skill"""
+backend/app/api/skills.py:132:        select(Skill).where(Skill.id == skill_id)
+backend/app/api/skills.py:134:    skill = result.scalar_one_or_none()
+backend/app/api/skills.py:136:    if not skill:
+backend/app/api/skills.py:137:        raise HTTPException(status_code=404, detail="Skill not found")
+backend/app/api/skills.py:139:    skill.is_installed = True
+backend/app/api/skills.py:140:    skill.users_count += 1
+backend/app/api/skills.py:142:    return {"message": "Skill installed", "skill": skill.to_dict()}
+backend/app/api/skills.py:145:@router.post("/{skill_id}/uninstall")
+backend/app/api/skills.py:146:async def uninstall_skill(
+backend/app/api/skills.py:147:    skill_id: str,
+backend/app/api/skills.py:150:    """Uninstall a skill"""
+backend/app/api/skills.py:152:        select(Skill).where(Skill.id == skill_id)
+backend/app/api/skills.py:154:    skill = result.scalar_one_or_none()
+backend/app/api/skills.py:156:    if not skill:
+backend/app/api/skills.py:157:        raise HTTPException(status_code=404, detail="Skill not found")
+backend/app/api/skills.py:159:    skill.is_installed = False
+backend/app/api/skills.py:160:    if skill.users_count > 0:
+backend/app/api/skills.py:161:        skill.users_count -= 1
+backend/app/api/skills.py:163:    return {"message": "Skill uninstalled", "skill": skill.to_dict()}
+backend/app/api/skills.py:166:@router.delete("/{skill_id}")
+backend/app/api/skills.py:167:async def delete_skill(
+backend/app/api/skills.py:168:    skill_id: str,
+backend/app/api/skills.py:171:    """Delete a skill"""
+backend/app/api/skills.py:173:        select(Skill).where(Skill.id == skill_id)
+backend/app/api/skills.py:175:    skill = result.scalar_one_or_none()
+backend/app/api/skills.py:177:    if not skill:
+backend/app/api/skills.py:178:        raise HTTPException(status_code=404, detail="Skill not found")
+backend/app/api/skills.py:180:    await db.delete(skill)
+backend/app/api/skills.py:182:    return {"message": "Skill deleted"}
+77:  createMessage: (projectId: string, data: { content: string; skillId?: string }) =>
+104:export const skillApi = {
+108:    return request<any[]>(`${API_ENDPOINTS.skills}${query ? `?${query}` : ''}`)
+112:  getInstalled: () => request<any[]>(API_ENDPOINTS.skillsInstalled),
+116:    request<any[]>(`${API_ENDPOINTS.skillsRecommended}?limit=${limit}`),
+119:  get: (id: string) => request<any>(API_ENDPOINTS.skill(id)),
+123:    request<any>(API_ENDPOINTS.skills, {
+130:    request<{ message: string }>(API_ENDPOINTS.skillInstall(id), {
+136:    request<{ message: string }>(API_ENDPOINTS.skillUninstall(id), {
+142:export const chatApi = {
+147:    skillId?: string
+154:      skill_id: data.skillId,
+158:    return request<any>(API_ENDPOINTS.chat, {
+169:      skillId?: string
+179:      skill_id: data.skillId,
+183:    const response = await fetch(`${API_CONFIG.baseUrl}${API_ENDPOINTS.chatStream}`, {

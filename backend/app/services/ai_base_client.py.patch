@@ -1,0 +1,11 @@
+--- /root/.openclaw/workspace/youmind-project/backend/app/services/ai_base_client.py
++++ /root/.openclaw/workspace/youmind-project/backend/app/services/ai_base_client.py
+@@ -107,6 +107,8 @@
+     async def stream_chat(self, user_id: str, message: str, mode: str = "chat") -> AsyncGenerator[str, None]:
+         slug = self.user_slug(user_id)
+         await self.ensure_workspace(user_id)
++        if mode not in ["chat", "query"]:
++            mode = "chat"
+         payload = {"message": message, "mode": mode}
+         async with httpx.AsyncClient(timeout=None) as client:
+             async with client.stream(

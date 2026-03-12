@@ -1,0 +1,147 @@
+Analyzing Projects Controller...
+backend/app/api/__init__.py:4:from app.api.projects import router as projects_router
+backend/app/api/__init__.py:10:api_router.include_router(projects_router)
+backend/app/api/chat.py:9:from app.models.models import Project, Message
+backend/app/api/chat.py:22:    # Get or create project
+backend/app/api/chat.py:23:    project_id = request.project_id
+backend/app/api/chat.py:24:    if not project_id:
+backend/app/api/chat.py:25:        # Create new project for chat
+backend/app/api/chat.py:26:        project = Project(name="新对话")
+backend/app/api/chat.py:27:        db.add(project)
+backend/app/api/chat.py:29:        await db.refresh(project)
+backend/app/api/chat.py:30:        project_id = project.id
+backend/app/api/chat.py:32:        # Check project exists
+backend/app/api/chat.py:34:            select(Project).where(Project.id == project_id)
+backend/app/api/chat.py:37:            raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/chat.py:41:        project_id=project_id,
+backend/app/api/chat.py:53:        .where(Message.project_id == project_id)
+backend/app/api/chat.py:84:        project_id=project_id,
+backend/app/api/chat.py:102:    # Get or create project
+backend/app/api/chat.py:103:    project_id = request.project_id
+backend/app/api/chat.py:104:    if not project_id:
+backend/app/api/chat.py:105:        project = Project(name="新对话")
+backend/app/api/chat.py:106:        db.add(project)
+backend/app/api/chat.py:108:        await db.refresh(project)
+backend/app/api/chat.py:109:        project_id = project.id
+backend/app/api/chat.py:113:        project_id=project_id,
+backend/app/api/chat.py:125:        .where(Message.project_id == project_id)
+backend/app/api/chat.py:147:            project_id=project_id,
+backend/app/api/projects.py:1:"""Project API routes"""
+backend/app/api/projects.py:7:from app.models.models import Project, Message, Resource
+backend/app/api/projects.py:9:    ProjectCreate, ProjectUpdate, ProjectResponse,
+backend/app/api/projects.py:19:router = APIRouter(prefix="/projects", tags=["projects"])
+backend/app/api/projects.py:22:# ============ Project endpoints ============
+backend/app/api/projects.py:23:@router.get("", response_model=List[ProjectResponse])
+backend/app/api/projects.py:24:async def list_projects(
+backend/app/api/projects.py:30:    """List all projects"""
+backend/app/api/projects.py:31:    query = select(Project).order_by(Project.updated_at.desc())
+backend/app/api/projects.py:34:        query = query.where(Project.status == status)
+backend/app/api/projects.py:41:@router.get("/{project_id}", response_model=ProjectResponse)
+backend/app/api/projects.py:42:async def get_project(
+backend/app/api/projects.py:43:    project_id: str,
+backend/app/api/projects.py:46:    """Get a project by ID"""
+backend/app/api/projects.py:48:        select(Project).where(Project.id == project_id)
+backend/app/api/projects.py:50:    project = result.scalar_one_or_none()
+backend/app/api/projects.py:52:    if not project:
+backend/app/api/projects.py:53:        raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/projects.py:55:    return project
+backend/app/api/projects.py:58:@router.post("", response_model=ProjectResponse)
+backend/app/api/projects.py:59:async def create_project(
+backend/app/api/projects.py:60:    project_data: ProjectCreate,
+backend/app/api/projects.py:63:    """Create a new project"""
+backend/app/api/projects.py:64:    project = Project(**project_data.model_dump())
+backend/app/api/projects.py:65:    db.add(project)
+backend/app/api/projects.py:67:    await db.refresh(project)
+backend/app/api/projects.py:68:    return project
+backend/app/api/projects.py:71:@router.patch("/{project_id}", response_model=ProjectResponse)
+backend/app/api/projects.py:72:async def update_project(
+backend/app/api/projects.py:73:    project_id: str,
+backend/app/api/projects.py:74:    project_data: ProjectUpdate,
+backend/app/api/projects.py:77:    """Update a project"""
+backend/app/api/projects.py:79:        select(Project).where(Project.id == project_id)
+backend/app/api/projects.py:81:    project = result.scalar_one_or_none()
+backend/app/api/projects.py:83:    if not project:
+backend/app/api/projects.py:84:        raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/projects.py:86:    for key, value in project_data.model_dump(exclude_unset=True).items():
+backend/app/api/projects.py:87:        setattr(project, key, value)
+backend/app/api/projects.py:90:    await db.refresh(project)
+backend/app/api/projects.py:91:    return project
+backend/app/api/projects.py:94:@router.delete("/{project_id}")
+backend/app/api/projects.py:95:async def delete_project(
+backend/app/api/projects.py:96:    project_id: str,
+backend/app/api/projects.py:99:    """Delete a project"""
+backend/app/api/projects.py:101:        select(Project).where(Project.id == project_id)
+backend/app/api/projects.py:103:    project = result.scalar_one_or_none()
+backend/app/api/projects.py:105:    if not project:
+backend/app/api/projects.py:106:        raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/projects.py:108:    await db.delete(project)
+backend/app/api/projects.py:110:    return {"message": "Project deleted"}
+backend/app/api/projects.py:114:@router.get("/{project_id}/messages", response_model=List[MessageResponse])
+backend/app/api/projects.py:116:    project_id: str,
+backend/app/api/projects.py:121:    """List messages in a project"""
+backend/app/api/projects.py:124:        .where(Message.project_id == project_id)
+backend/app/api/projects.py:132:@router.post("/{project_id}/messages", response_model=MessageResponse)
+backend/app/api/projects.py:134:    project_id: str,
+backend/app/api/projects.py:138:    """Create a message in a project"""
+backend/app/api/projects.py:139:    # Check project exists
+backend/app/api/projects.py:140:    project = await db.execute(
+backend/app/api/projects.py:141:        select(Project).where(Project.id == project_id)
+backend/app/api/projects.py:143:    if not project.scalar_one_or_none():
+backend/app/api/projects.py:144:        raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/projects.py:147:        project_id=project_id,
+backend/app/api/projects.py:158:@router.get("/{project_id}/resources", response_model=List[ResourceResponse])
+backend/app/api/projects.py:160:    project_id: str,
+backend/app/api/projects.py:164:    """List resources in a project"""
+backend/app/api/projects.py:165:    query = select(Resource).where(Resource.project_id == project_id)
+backend/app/api/projects.py:174:@router.post("/{project_id}/resources", response_model=ResourceResponse)
+backend/app/api/projects.py:176:    project_id: str,
+backend/app/api/projects.py:180:    """Create a resource in a project"""
+backend/app/api/projects.py:181:    # Check project exists
+backend/app/api/projects.py:182:    project = await db.execute(
+backend/app/api/projects.py:183:        select(Project).where(Project.id == project_id)
+backend/app/api/projects.py:185:    if not project.scalar_one_or_none():
+backend/app/api/projects.py:186:        raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/projects.py:189:        project_id=project_id,
+backend/app/api/projects.py:198:@router.delete("/{project_id}/resources/{resource_id}")
+backend/app/api/projects.py:200:    project_id: str,
+backend/app/api/projects.py:208:            Resource.project_id == project_id
+backend/app/api/projects.py:223:@router.post("/{project_id}/upload", response_model=ResourceResponse)
+backend/app/api/projects.py:225:    project_id: str,
+backend/app/api/projects.py:229:    """Upload a file to a project"""
+backend/app/api/projects.py:230:    # Check if project exists
+backend/app/api/projects.py:231:    result = await db.execute(select(Project).where(Project.id == project_id))
+backend/app/api/projects.py:232:    project = result.scalar_one_or_none()
+backend/app/api/projects.py:233:    if not project:
+backend/app/api/projects.py:234:        raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/projects.py:244:        project_id=project_id,
+backend/app/api/upload.py:9:from app.models.models import Project, Resource
+backend/app/api/upload.py:19:    project_id: str,
+backend/app/api/upload.py:23:    """Upload a file to a project"""
+backend/app/api/upload.py:24:    # Check if project exists
+backend/app/api/upload.py:25:    result = await db.execute(select(Project).where(Project.id == project_id))
+backend/app/api/upload.py:26:    project = result.scalar_one_or_none()
+backend/app/api/upload.py:27:    if not project:
+backend/app/api/upload.py:28:        raise HTTPException(status_code=404, detail="Project not found")
+backend/app/api/upload.py:41:        project_id=project_id,
+32:export const projectApi = {
+36:    return request<any[]>(`${API_ENDPOINTS.projects}${query ? `?${query}` : ''}`)
+40:  get: (id: string) => request<any>(API_ENDPOINTS.project(id)),
+44:    request<any>(API_ENDPOINTS.projects, {
+51:    request<any>(API_ENDPOINTS.project(id), {
+58:    request<{ message: string }>(API_ENDPOINTS.project(id), {
+64:  uploadResource: (projectId: string, file: File) => {
+67:    return fetch(`${API_CONFIG.baseUrl}${API_ENDPOINTS.project(projectId)}/upload`, {
+73:  getMessages: (projectId: string) =>
+74:    request<any[]>(API_ENDPOINTS.projectMessages(projectId)),
+77:  createMessage: (projectId: string, data: { content: string; skillId?: string }) =>
+78:    request<any>(API_ENDPOINTS.projectMessages(projectId), {
+84:  getResources: (projectId: string, type?: string) => {
+86:    return request<any[]>(`${API_ENDPOINTS.projectResources(projectId)}${query}`)
+90:  createResource: (projectId: string, data: { type: string; name: string; content?: string; url?: string }) =>
+91:    request<any>(API_ENDPOINTS.projectResources(projectId), {
+97:  deleteResource: (projectId: string, resourceId: string) =>
+98:    request<{ message: string }>(`${API_ENDPOINTS.projectResources(projectId)}/${resourceId}`, {
+146:    projectId?: string
+153:      project_id: data.projectId,
+168:      projectId?: string
+178:      project_id: data.projectId,

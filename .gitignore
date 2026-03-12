@@ -1,0 +1,28 @@
+
+# 日志文件
+*.log
+run.log
+frontend.log
+backend.log
+proxy.log
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# patch脚本（临时）
+patch_*.py
+backend/patch_*.py
+frontend/patch_*.py
+backend/migrate_*.py
+
+# 测试截图
+*.screenshot.png
+*.screenshot.jpg
+e2e-test-*.png
+e2e-test-*.jpg
+final-screenshot.*
+assets/screenshots/
+*.jpg
+*.png

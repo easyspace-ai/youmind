@@ -1,0 +1,25 @@
+--- /root/.openclaw/workspace/youmind-project/backend/app/api/auth.py
++++ /root/.openclaw/workspace/youmind-project/backend/app/api/auth.py
+@@ -44,11 +44,19 @@
+ @router.post("/login", response_model=Token)
+ async def login(request: Request, db: AsyncSession = Depends(get_db)):
+     content = await request.body()
+     content_str = content.decode('utf-8')
+-    from urllib.parse import parse_qs
+-    parsed = parse_qs(content_str)
+-    username = parsed.get("username", [""])[0]
+-    password = parsed.get("password", [""])[0]
++    username, password = "", ""
++    try:
++        import json
++        data = json.loads(content_str)
++        username = data.get("username", "")
++        password = data.get("password", "")
++    except Exception:
++        from urllib.parse import parse_qs
++        parsed = parse_qs(content_str)
++        username = parsed.get("username", [""])[0]
++        password = parsed.get("password", [""])[0]
+     
+     print("LOGIN ATTEMPT: username=", username, "password=", password, "RAW=", content_str)
+     result = await db.execute(select(User).where(User.username == username))
